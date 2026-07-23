@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Loans — How It Works</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --card:#f5f7fb;
+    --brand:#2f6bed;
+    --brand-dark:#1f52c4;
+    --green:#16a34a;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e6eaf0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#e9edf3;display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:24px 12px;color:var(--ink);
+  }
+  .app{
+    width:100%;max-width:450px;height:min(95vh,900px);
+    background:var(--bg);border-radius:16px;
+    box-shadow:0 20px 50px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06);
+    overflow:hidden;position:relative;display:flex;flex-direction:column;border:1px solid var(--line);
+  }
+
+  .topbar{display:flex;align-items:center;justify-content:center;position:relative;padding:18px 18px 12px;flex-shrink:0}
+  .topbar .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:24px;background:none;border:0;cursor:pointer;color:var(--ink);padding:4px 8px}
+  .topbar h1{font-size:16px;font-weight:750;letter-spacing:.2px}
+  .topbar .step-count{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);font-weight:600}
+  .progress{height:4px;background:var(--line);flex-shrink:0}
+  .progress .bar{height:100%;background:var(--brand);width:20%;transition:width .4s ease;border-radius:0 3px 3px 0}
+
+  .screens{flex:1;position:relative;overflow:hidden}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:14px 24px 118px;opacity:0;transform:translateX(30px);pointer-events:none;visibility:hidden;transition:opacity .3s ease,transform .3s ease}
+  .screen.active{opacity:1;transform:translateX(0);pointer-events:auto;visibility:visible}
+  .screen.left{transform:translateX(-30px)}
+  .screen::-webkit-scrollbar{width:0}
+
+  .emojis{display:flex;justify-content:center;gap:8px;font-size:44px;padding:18px 0 6px;line-height:1}
+  .emojis span{animation:float 3s ease-in-out infinite}
+  .emojis span:nth-child(2){animation-delay:.4s}
+  .emojis span:nth-child(3){animation-delay:.8s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  .eyebrow{text-align:center;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+  h2{font-size:25px;line-height:1.2;font-weight:800;text-align:center;margin:8px 0 12px}
+  .lead{font-size:14.5px;line-height:1.55;color:#475569;text-align:center;margin-bottom:22px}
+
+  .features{display:flex;flex-direction:column;gap:13px}
+  .feature{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 16px}
+  .feature .ic{flex-shrink:0;font-size:22px;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .feature h3{font-size:15px;font-weight:700;margin-bottom:2px}
+  .feature p{font-size:13px;color:var(--muted);line-height:1.45}
+  .feature .num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+
+  /* key facts grid */
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .fact .fl{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .fact .fv{font-size:15px;font-weight:750;line-height:1.25}
+
+  /* calculator */
+  .calc{display:flex;flex-direction:column;gap:20px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:650;margin-bottom:9px}
+  .field label b{font-size:16px;font-weight:800;color:var(--brand)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--brand);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.3)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--brand);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.3)}
+  .rangehint{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+
+  .result{background:var(--brand);border-radius:16px;padding:18px;color:#fff;text-align:center;box-shadow:0 10px 24px rgba(47,107,237,.3)}
+  .result .rl{font-size:12.5px;opacity:.85;font-weight:600}
+  .result .rv{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 1px}
+  .result .rp{font-size:12px;opacity:.85}
+  .result .split{display:flex;margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+  .result .split div{flex:1}
+  .result .split .sv{font-size:16px;font-weight:800}
+  .result .split .sl{font-size:10.5px;opacity:.85;margin-top:1px}
+
+  /* final */
+  .final{align-items:center;text-align:center}
+  .badge{width:100px;height:100px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:24px auto 10px;box-shadow:0 14px 30px rgba(22,163,74,.32);animation:pop .5s cubic-bezier(.2,.8,.2,1.4) both}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .badge svg{width:50px;height:50px;color:#fff}
+  .recap{list-style:none;text-align:left;margin:20px auto 0;max-width:300px;display:flex;flex-direction:column;gap:12px}
+  .recap li{display:flex;gap:12px;font-size:14px;align-items:center}
+  .recap .dot{width:18px;height:18px;color:var(--green);flex-shrink:0}
+  .disclaimer{font-size:11px;color:#94a3b8;margin-top:22px;max-width:320px;line-height:1.5}
+
+  .footer{position:absolute;left:0;right:0;bottom:0;padding:18px 24px 22px;background:var(--bg);box-shadow:0 -14px 22px 6px var(--bg);border-top:1px solid var(--line);z-index:20}
+  .cta{width:100%;border:0;border-radius:13px;background:var(--brand);color:#fff;font-size:16.5px;font-weight:800;padding:15px;cursor:pointer;transition:transform .12s ease,background .2s ease}
+  .cta:hover{background:var(--brand-dark)}
+  .cta:active{transform:scale(.98)}
+  .footnote{font-size:11px;color:#94a3b8;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="topbar">
+      <button class="back" id="backBtn" style="visibility:hidden">‹</button>
+      <h1>Personal Loans Guide</h1>
+      <span class="step-count" id="stepCount">1 / 5</span>
+    </div>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+    <div class="screens" id="screens">
+
+      <!-- 1. WHAT IS IT -->
+      <section class="screen active" data-screen="0">
+        <div class="emojis"><span>💵</span><span>🏦</span><span>📄</span></div>
+        <div class="eyebrow">The basics</div>
+        <h2>Personal loans,<br>explained simply</h2>
+        <p class="lead">Borrow a fixed amount and pay it back in equal monthly installments.</p>
+        <div class="facts">
+          <div class="fact"><div class="fl">You borrow</div><div class="fv">1,000 – 50,000</div></div>
+          <div class="fact"><div class="fl">You repay over</div><div class="fv">1 – 7 years</div></div>
+          <div class="fact"><div class="fl">Interest (APR)</div><div class="fv">Usually fixed</div></div>
+          <div class="fact"><div class="fl">Collateral</div><div class="fv">None</div></div>
+        </div>
+      </section>
+
+      <!-- 2. HOW IT WORKS (steps) -->
+      <section class="screen" data-screen="1">
+        <div class="eyebrow">Step by step</div>
+        <h2 style="margin-top:4px">How to get<br>a personal loan</h2>
+        <p class="lead">Five simple steps, mostly online.</p>
+        <div class="features">
+          <div class="feature"><div class="num">1</div><div><h3>Check your rate</h3><p>No impact on your credit score.</p></div></div>
+          <div class="feature"><div class="num">2</div><div><h3>Compare offers</h3><p>Pick the one that fits your budget.</p></div></div>
+          <div class="feature"><div class="num">3</div><div><h3>Apply & verify</h3><p>Submit your ID and income proof.</p></div></div>
+          <div class="feature"><div class="num">4</div><div><h3>Get funded</h3><p>Money lands in your bank account.</p></div></div>
+          <div class="feature"><div class="num">5</div><div><h3>Repay monthly</h3><p>Same fixed payment each month.</p></div></div>
+        </div>
+      </section>
+
+      <!-- 3. CALCULATOR (functional) -->
+      <section class="screen" data-screen="2">
+        <div class="eyebrow">Try it</div>
+        <h2 style="margin-top:4px">Loan calculator</h2>
+        <p class="lead">Move the sliders to see your estimated monthly payment and total cost.</p>
+
+        <div class="result">
+          <div class="rl">Estimated monthly payment</div>
+          <div class="rv" id="rMonthly">0</div>
+          <div class="rp" id="rTerm">over 36 months</div>
+          <div class="split">
+            <div><div class="sv" id="rInterest">0</div><div class="sl">Total interest</div></div>
+            <div><div class="sv" id="rTotal">0</div><div class="sl">Total repaid</div></div>
+          </div>
+        </div>
+
+        <div class="calc" style="margin-top:20px">
+          <div class="field">
+            <label>Loan amount <b id="vAmount">10,000</b></label>
+            <input type="range" id="amount" min="1000" max="50000" step="500" value="10000">
+            <div class="rangehint"><span>1,000</span><span>50,000</span></div>
+          </div>
+          <div class="field">
+            <label>Repayment term <b id="vTerm">36 months</b></label>
+            <input type="range" id="term" min="12" max="84" step="6" value="36">
+            <div class="rangehint"><span>12 mo</span><span>84 mo</span></div>
+          </div>
+          <div class="field">
+            <label>Interest rate (APR) <b id="vApr">12.0%</b></label>
+            <input type="range" id="apr" min="5" max="35" step="0.5" value="12">
+            <div class="rangehint"><span>5%</span><span>35%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WHAT YOU NEED -->
+      <section class="screen" data-screen="3">
+        <div class="eyebrow">Before you apply</div>
+        <h2 style="margin-top:4px">What you'll need</h2>
+        <p class="lead">Having these ready makes approval faster. Requirements vary by lender.</p>
+        <div class="features">
+          <div class="feature"><div class="ic">🪪</div><div><h3>Proof of identity</h3><p>Government-issued ID, plus your address and Social Security / national ID number.</p></div></div>
+          <div class="feature"><div class="ic">💼</div><div><h3>Proof of income</h3><p>Recent pay stubs, bank statements or tax returns showing steady income.</p></div></div>
+          <div class="feature"><div class="ic">📊</div><div><h3>A credit history</h3><p>A higher credit score usually means a lower APR. Check yours for free first.</p></div></div>
+          <div class="feature"><div class="ic">🏦</div><div><h3>A bank account</h3><p>For receiving the funds and setting up automatic monthly repayments.</p></div></div>
+        </div>
+      </section>
+
+      <!-- 5. FINAL -->
+      <section class="screen final" data-screen="4">
+        <div class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div class="eyebrow">You've got the basics</div>
+        <h2>Now you know<br>how loans work</h2>
+        <p class="lead">You understand what a personal loan is, how to get one, and what a repayment really costs.</p>
+        <ul class="recap">
+          <li><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Check your rate with no credit impact</li>
+          <li><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Compare APR and monthly payment</li>
+          <li><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Borrow only what you can repay</li>
+        </ul>
+        <p class="disclaimer">This is an educational guide, not financial advice. Rates, terms and eligibility vary by lender and location. Always read the full loan agreement before signing.</p>
+      </section>
+
+    </div>
+
+    <div class="footer">
+      <button class="cta" id="cta">Get started</button>
+      <p class="footnote" id="footnote">A quick 5-step overview</p>
+    </div>
+
+  </div>
+
+<script>
+  const screens = [...document.querySelectorAll('.screen')];
+  const cta = document.getElementById('cta');
+  const backBtn = document.getElementById('backBtn');
+  const progressBar = document.getElementById('progressBar');
+  const stepCount = document.getElementById('stepCount');
+  const footnote = document.getElementById('footnote');
+
+  const ctaLabels = ['Get started', 'Next', 'Next', 'Next', 'OK'];
+  const footnotes = ['A quick 5-step overview', 'Simple and mostly online', 'Estimates only — not an offer', 'Requirements vary by lender', 'You can revisit this anytime'];
+  let i = 0;
+
+  function render(){
+    screens.forEach((s, idx) => {
+      s.classList.remove('active', 'left');
+      if(idx === i) s.classList.add('active');
+      else if(idx < i) s.classList.add('left');
+    });
+    cta.textContent = ctaLabels[i];
+    footnote.textContent = footnotes[i];
+    backBtn.style.visibility = i === 0 ? 'hidden' : 'visible';
+    stepCount.textContent = (i + 1) + ' / ' + screens.length;
+    progressBar.style.width = ((i + 1) / screens.length * 100) + '%';
+    screens[i].scrollTop = 0;
+  }
+
+  cta.addEventListener('click', () => {
+    if(i < screens.length - 1){ i++; render(); } else { i = 0; render(); }
+  });
+  backBtn.addEventListener('click', () => { if(i > 0){ i--; render(); } });
+
+  /* ---- Loan calculator ---- */
+  const amount = document.getElementById('amount');
+  const term = document.getElementById('term');
+  const apr = document.getElementById('apr');
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  function calc(){
+    const P = +amount.value;
+    const n = +term.value;
+    const r = (+apr.value) / 100 / 12;
+    const monthly = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+    const total = monthly * n;
+    const interest = total - P;
+
+    document.getElementById('vAmount').textContent = fmt(P);
+    document.getElementById('vTerm').textContent = n + ' months';
+    document.getElementById('vApr').textContent = (+apr.value).toFixed(1) + '%';
+
+    document.getElementById('rMonthly').textContent = fmt(monthly);
+    document.getElementById('rTerm').textContent = 'over ' + n + ' months';
+    document.getElementById('rInterest').textContent = fmt(interest);
+    document.getElementById('rTotal').textContent = fmt(total);
+  }
+  [amount, term, apr].forEach(el => el.addEventListener('input', calc));
+
+  calc();
+  render();
+</script>
+</body>
+</html>
